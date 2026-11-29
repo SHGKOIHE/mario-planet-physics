@@ -106,6 +106,8 @@ class QuestionBox(SurfaceObstacle):
                   for x in (384, 400, 416)]
         SurfaceObstacle.__init__(self, frames, theta, lift)
         self.used_frame = cut('tile_set', (432, 0, 16, 16), scale=c.BRICK_SIZE_MULTIPLIER)
+        self.coin_frames = [cut('item_objects', (x, 113, 8, 14)) for x in (52, 4, 20, 36)]
+        self.coin_timer = 0
         self.used = False
         self.timer = 0
 
@@ -114,15 +116,32 @@ class QuestionBox(SurfaceObstacle):
             self.used = True
             self.frames = [self.used_frame]
             self.frame_index = 0
+            self.coin_timer = c.COIN_POP_FRAMES
             if 'coin' in setup.SFX:
                 setup.SFX['coin'].play()
+        elif 'bump' in setup.SFX:
+            setup.SFX['bump'].play()
 
     def update(self):
+        if self.coin_timer > 0:
+            self.coin_timer -= 1
         if self.used:
             return
         self.timer += 1
         if self.timer % 12 == 0:
             self.frame_index = (self.frame_index + 1) % len(self.frames)
+
+    def draw(self, surface, planet_center, planet_radius, camera=IDENTITY):
+        SurfaceObstacle.draw(self, surface, planet_center, planet_radius, camera)
+        if self.coin_timer > 0:
+            # 블록 위로 튀어올랐다가 떨어지는 코인 (그리기 전용)
+            t = c.COIN_POP_FRAMES - self.coin_timer
+            rise = self.height * 0.6 + t * 9 - t * t * 0.45
+            pos = self.center(planet_center, planet_radius) + self.up() * rise
+            frame = self.coin_frames[(t // 4) % len(self.coin_frames)]
+            image = pg.transform.rotate(frame, camera.image_angle(self.draw_angle()))
+            screen = camera.to_screen(pos)
+            surface.blit(image, image.get_rect(center=(round(screen.x), round(screen.y))))
 
 
 class Goomba(SurfaceObstacle):
@@ -135,11 +154,15 @@ class Goomba(SurfaceObstacle):
         SurfaceObstacle.__init__(self, frames, theta, lift)
         self.theta_min, self.theta_max = theta_min, theta_max
         self.speed = -speed
+        self.squashed = cut('smb_enemies_sheet', (61, 0, 16, 16))
+        self.squash_timer = 0
         self.timer = 0
         self.alive = True
 
     def update(self):
         if not self.alive:
+            if self.squash_timer > 0:
+                self.squash_timer -= 1
             return
         self.theta += self.speed
         if self.theta > self.theta_max or self.theta < self.theta_min:
@@ -152,11 +175,14 @@ class Goomba(SurfaceObstacle):
     def stomp(self):
         self.alive = False
         self.solid = False
+        self.squash_timer = c.GOOMBA_SQUASH_FRAMES
+        self.frames = [self.squashed]
+        self.frame_index = 0
         if 'stomp' in setup.SFX:
             setup.SFX['stomp'].play()
 
     def draw(self, surface, planet_center, planet_radius, camera=IDENTITY):
-        if self.alive:
+        if self.alive or self.squash_timer > 0:
             SurfaceObstacle.draw(self, surface, planet_center, planet_radius, camera)
 
 
