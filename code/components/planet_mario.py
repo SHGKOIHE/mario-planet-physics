@@ -148,4 +148,6 @@ class PlanetMario(object):
                      camera.to_screen(self.pos + tangent * 40), 2)
         feet = camera.to_screen(self.pos - up * c.PM_HALF_HEIGHT)
         pg.draw.circle(surface, c.WHITE, feet, 3)
-        pg.draw.polygon(surface, c.AABB_COLOR, camera.points_to_screen(self.get_polygon()), 1)
+
+    def draw_hitbox(self, surface, camera=IDENTITY):
+        pg.draw.polygon(surface, c.AABB_COLOR, camera.points_to_screen(self.get_polygon()), 2)

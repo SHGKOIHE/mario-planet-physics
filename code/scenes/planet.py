@@ -57,8 +57,9 @@ class PlanetScene(tools._Scene):
         for obstacle in self.obstacles:
             obstacle.draw(surface, self.center, self.radius, self.camera)
         self.mario.draw(surface, self.camera)
+        self.draw_hitboxes(surface)
         if self.show_debug:
-            self.draw_debug(surface)
+            self.mario.draw_debug(surface, self.center, self.camera)
 
     def draw_help(self, surface):
         scene_switch.draw_help(surface, self.font, [
@@ -66,12 +67,13 @@ class PlanetScene(tools._Scene):
             'F1: debug   R: reset   1: 1-1 planet  2: small planet  3: asteroid',
         ])
 
-    def draw_debug(self, surface):
+    def draw_hitboxes(self, surface):
         for obstacle in self.obstacles:
             if obstacle.solid:
                 points = obstacle.get_polygon(self.center, self.radius)
-                pg.draw.polygon(surface, c.AABB_COLOR, self.camera.points_to_screen(points), 1)
-        self.mario.draw_debug(surface, self.center, self.camera)
+                pg.draw.polygon(surface, c.OBSTACLE_HITBOX_COLOR,
+                                self.camera.points_to_screen(points), 1)
+        self.mario.draw_hitbox(surface, self.camera)
 
     def resolve_obstacle(self, mario, obstacle):
         result = sat.sat_polygons(mario.get_polygon(),
