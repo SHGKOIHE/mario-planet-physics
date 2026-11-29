@@ -8,6 +8,7 @@ from .. import constants as c
 from ..practice_code import mario as practice_mario
 from ..physics import sat
 from ..physics.planet_math import up_to_draw_angle
+from .camera import IDENTITY
 
 Vector2 = pg.math.Vector2
 
@@ -127,15 +128,18 @@ class PlanetMario(object):
         frames = self.right_frames if self.facing_right else self.left_frames
         return frames[self.frame_index]
 
-    def draw(self, surface):
-        image = pg.transform.rotate(self.current_image(), self.angle)
-        rect = image.get_rect(center=(round(self.pos.x), round(self.pos.y)))
-        surface.blit(image, rect)
+    def draw(self, surface, camera=IDENTITY):
+        image = pg.transform.rotate(self.current_image(), camera.image_angle(self.angle))
+        pos = camera.to_screen(self.pos)
+        surface.blit(image, image.get_rect(center=(round(pos.x), round(pos.y))))
 
-    def draw_debug(self, surface, planet_center):
+    def draw_debug(self, surface, planet_center, camera=IDENTITY):
         up = self.get_up(planet_center)
         tangent = self.get_tangent(up)
-        pg.draw.line(surface, c.DEBUG_UP_COLOR, self.pos, self.pos + up * 40, 2)
-        pg.draw.line(surface, c.DEBUG_TANGENT_COLOR, self.pos, self.pos + tangent * 40, 2)
-        feet = self.pos - up * c.PM_HALF_HEIGHT
+        pos = camera.to_screen(self.pos)
+        pg.draw.line(surface, c.DEBUG_UP_COLOR, pos, camera.to_screen(self.pos + up * 40), 2)
+        pg.draw.line(surface, c.DEBUG_TANGENT_COLOR, pos,
+                     camera.to_screen(self.pos + tangent * 40), 2)
+        feet = camera.to_screen(self.pos - up * c.PM_HALF_HEIGHT)
         pg.draw.circle(surface, c.WHITE, feet, 3)
+        pg.draw.polygon(surface, c.AABB_COLOR, camera.points_to_screen(self.get_polygon()), 1)
