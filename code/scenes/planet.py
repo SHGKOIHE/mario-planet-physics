@@ -104,9 +104,22 @@ class PlanetScene(tools._Scene):
 
     def resolve_obstacle(self, mario, obstacle):
         result = sat.sat_polygons(mario.get_polygon(),
-          obstacle.get_polygon(self.center, self.radius))
-        if result.hit:
-            mario.push_out(-result.mtv, mario.get_up(self.center)) 
+                                  obstacle.get_polygon(self.center, self.radius))
+        if not result.hit:
+            return
+        push = -result.mtv
+        up = mario.get_up(self.center)
+        mario.push_out(push, up)
+        side = push.normalize().dot(up)
+
+        if obstacle.kind == 'goomba':
+            if side > 0.7:
+                obstacle.stomp()
+                mario.vel += up * 6
+            else:
+                self.reset()
+        elif obstacle.kind == 'question' and side < -0.7:
+            obstacle.bump()
 
     def draw_gravity_arrow(self, surface, dot):
         to_center = self.center - dot.pos

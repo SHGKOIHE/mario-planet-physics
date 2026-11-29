@@ -72,10 +72,13 @@ def sat_polygons(points_a, points_b):
 
 
 def aabb_of(points):
-    # TODO: (min_x, min_y, max_x, max_y) 반환. None이면 화면에 안 그림
-    return None
+    xs = [p.x for p in points]
+    ys = [p.y for p in points]
+    return (min(xs), min(ys), max(xs), max(ys))
 
 
 def aabb_overlap(box_a, box_b):
-    # TODO
-    return False
+    a_min_x, a_min_y, a_max_x, a_max_y = box_a
+    b_min_x, b_min_y, b_max_x, b_max_y = box_b
+    return (overlap(a_min_x, a_max_x, b_min_x, b_max_x) > 0 and
+            overlap(a_min_y, a_max_y, b_min_y, b_max_y) > 0)

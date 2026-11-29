@@ -27,9 +27,6 @@ class AsteroidMario(PlanetMario):
         normal = self.asteroid.surface_normal(self.pos)
         return normal if normal is not None else Vector2(0, -1)
 
-    def toggle_hitbox(self):
-        self.hitbox_mode = AABB if self.hitbox_mode == OBB else OBB
-
     def hitbox(self):
         obb = self.get_polygon()
         if self.hitbox_mode == AABB:
