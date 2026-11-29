@@ -99,7 +99,7 @@ class Asteroid(tools._Scene):
         ])
 
     def draw_label(self, surface, body, mario):
-        color = c.HIT_COLOR if mario.hitbox_mode == AABB else c.AABB_COLOR
+        color = c.HIT_COLOR if mario.hitbox_mode == AABB else c.HITBOX_COLOR
         title = self.label_font.render(mario.hitbox_mode, True, color)
         surface.blit(title, title.get_rect(center=(body.center.x, c.SCREEN_HEIGHT - 70)))
         normal = body.surface_normal(mario.pos)

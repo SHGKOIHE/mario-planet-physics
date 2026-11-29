@@ -150,4 +150,4 @@ class PlanetMario(object):
         pg.draw.circle(surface, c.WHITE, feet, 3)
 
     def draw_hitbox(self, surface, camera=IDENTITY):
-        pg.draw.polygon(surface, c.AABB_COLOR, camera.points_to_screen(self.get_polygon()), 2)
+        pg.draw.polygon(surface, c.HITBOX_COLOR, camera.points_to_screen(self.get_polygon()), 2)

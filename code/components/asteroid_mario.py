@@ -42,5 +42,5 @@ class AsteroidMario(PlanetMario):
             self.push_out(result.mtv, self.get_up(None))
 
     def draw_hitbox(self, surface, camera=IDENTITY):
-        color = c.HIT_COLOR if self.hitbox_mode == AABB else c.AABB_COLOR
+        color = c.HIT_COLOR if self.hitbox_mode == AABB else c.HITBOX_COLOR
         pg.draw.polygon(surface, color, camera.points_to_screen(self.hitbox()), 2)
