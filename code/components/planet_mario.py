@@ -115,7 +115,7 @@ class PlanetMario(object):
             self.on_ground = True
 
     def get_polygon(self):
-        w, h = self.current_image().get_size()
+        w, h = c.PM_HITBOX_SIZE
         return sat.to_world(sat.box_local_points(w, h), self.pos, self.angle)
 
     def update_animation(self):
