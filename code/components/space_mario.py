@@ -41,7 +41,14 @@ class SpaceMario(PlanetMario):
         PlanetMario.update(self, keys, planet_center, planet_radius)
 
     def choose_body(self):
-        return self.bodies[0]
+        best = None
+        best_dist = float('inf')
+        for body in self.bodies:
+            d = body.surface_distance(self.pos)
+            if d < best_dist:
+                best_dist = d
+                best = body
+        return best
 
     def get_up(self, planet_center):
         return self.body.up_at(self.pos)

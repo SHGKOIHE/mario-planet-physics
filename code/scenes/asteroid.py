@@ -23,10 +23,11 @@ class RoundBody(object):
         self.view = PlanetView(center, radius)
 
     def up_at(self, pos):
-        return Vector2(0, -1)
+        offset = pos - self.center
+        return offset.normalize()
 
     def surface_distance(self, pos):
-        return 0
+        return pos.distance_to(self.center) - self.radius
 
 
 class PolygonBody(object):
@@ -67,7 +68,8 @@ class PolygonBody(object):
         return self.surface_normal(pos)
 
     def surface_distance(self, pos):
-        return 0
+        a, b = self.nearest_edge(pos)
+        return (pos - a).dot(self.surface_normal(pos))
 
 
 class Asteroid(tools._Scene):
