@@ -17,6 +17,8 @@ class AsteroidMario(PlanetMario):
         self.asteroid = asteroid
         self.hitbox_mode = OBB
         PlanetMario.__init__(self, pos)
+        self.gravity = c.ASTEROID_MARIO_GRAVITY
+        self.max_walk_speed = c.ASTEROID_MAX_WALK_SPEED
 
     def update(self, keys, planet_center=None, planet_radius=None):
         PlanetMario.update(self, keys, planet_center, planet_radius)
@@ -41,7 +43,7 @@ class AsteroidMario(PlanetMario):
     def resolve_ground(self, planet_center, planet_radius):
         self.on_ground = False
         result = sat.sat_polygons(self.asteroid.points, self.hitbox())
-        if result.hit and hasattr(self, 'push_out'):
+        if result.hit:
             self.push_out(result.mtv, self.get_up(None))
 
     def draw_hitbox(self, surface, camera=IDENTITY):

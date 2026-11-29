@@ -75,7 +75,7 @@ class PlanetView(object):
 class LevelPlanetView(object):
     """1-1 배경 아래쪽 띠를 행성 둘레에 감아서 그린다.
     띠를 CHUNK 폭 조각으로 나눠 시작할 때 한 번 휘어 두고, 매 프레임 조각을 돌려서 붙인다."""
-    BAND_TOP = 100          # level_1.png에서 잘라 쓸 띠의 위쪽 (원본 px)
+    BAND_TOP = 68           # level_1.png에서 잘라 쓸 띠의 위쪽 (구름 아래, 가장 높은 계단 위)
     GROUND_Y = 200          # 원본 png에서 땅 윗면 y
     PITS = [(1104, 32), (1376, 48), (2448, 32)]    # 메울 구멍 (원본 x, 폭)
     CHUNK = 240
@@ -113,7 +113,7 @@ class LevelPlanetView(object):
         mid_radius = self.radius + (self.above - self.below) / 2
         pieces = []
         for x in range(start, start + width, self.SLICE):
-            piece = band.subsurface((x, 0, min(self.SLICE + 1, self.length - x), band.get_height()))
+            piece = band.subsurface((x, 0, min(self.SLICE + 2, self.length - x), band.get_height()))
             phi = (x + self.SLICE / 2 - mid) / self.radius
             up = Vector2(math.sin(phi), -math.cos(phi))
             image = pg.transform.rotate(piece, up_to_draw_angle(up))

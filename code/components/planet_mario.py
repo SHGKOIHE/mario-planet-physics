@@ -19,6 +19,8 @@ class PlanetMario(object):
         self.vel = Vector2(0, 0)
         self.angle = 0.0
         self.on_ground = False
+        self.gravity = c.PLANET_GRAVITY
+        self.max_walk_speed = c.PM_MAX_WALK_SPEED
 
         self.move_input = 0        # -1 왼쪽, 0 정지, 1 오른쪽
         self.jump_pressed = False
@@ -78,7 +80,7 @@ class PlanetMario(object):
             tangent_speed += self.move_input * c.PM_WALK_ACCEL
         else:
             tangent_speed *= c.PM_FRICTION
-        tangent_speed = max(-c.PM_MAX_WALK_SPEED, min(c.PM_MAX_WALK_SPEED, tangent_speed))
+        tangent_speed = max(-self.max_walk_speed, min(self.max_walk_speed, tangent_speed))
 
         self.vel = normal_part + tangent * tangent_speed
 
@@ -88,7 +90,7 @@ class PlanetMario(object):
             self.on_ground = False
 
     def apply_gravity(self, up):
-        self.vel -= up * c.PLANET_GRAVITY
+        self.vel -= up * self.gravity
 
     def move(self):
         self.pos += self.vel
@@ -114,7 +116,7 @@ class PlanetMario(object):
         speed = self.vel.dot(normal)
         if speed < 0:
             self.vel -= normal * speed
-        if normal.dot(up) > 0.7:          # 머리 방향과 비슷하면 올라선 것
+        if normal.dot(up) > 0.7:
             self.on_ground = True
 
     def get_polygon(self):
