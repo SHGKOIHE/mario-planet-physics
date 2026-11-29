@@ -12,6 +12,7 @@ def main():
                   c.GAME_OVER: load_screen.GameOver(),
                   c.LEVEL1: level1.Level1(),
                   c.PLANET : planet.Planet(),
+                  c.SMALL_PLANET: planet.SmallPlanet(),
                   c.ASTEROID: asteroid.Asteroid()}
 
     run_it.setup_scenes(scene_dict, c.PLANET)

@@ -72,6 +72,24 @@ class Collider(SurfaceObstacle):
         self.kind = kind
 
 
+class Pipe(SurfaceObstacle):
+    kind = 'pipe'
+    SPRITES = {'short': (448, 168, 32, 32), 'mid': (608, 152, 32, 48)}
+
+    def __init__(self, theta, size='short'):
+        frames = [cut('level_1', self.SPRITES[size], colorkey=c.SKY_COLOR)]
+        SurfaceObstacle.__init__(self, frames, theta)
+
+
+class StepBlock(SurfaceObstacle):
+    kind = 'step'
+
+    def __init__(self, theta, level=0):
+        frames = [cut('level_1', (2144, 184, 16, 16), colorkey=c.SKY_COLOR)]
+        SurfaceObstacle.__init__(self, frames, theta)
+        self.lift = level * self.height
+
+
 class Brick(SurfaceObstacle):
     kind = 'brick'
 
@@ -154,6 +172,21 @@ class FlagPole(SurfaceObstacle):
         pg.draw.circle(image, c.POLE_COLOR, (mid, 10), 9)
         image.blit(flag, (mid - flag.get_width() - 1, 30))
         SurfaceObstacle.__init__(self, [image], theta, lift, solid=False)
+
+
+def build_small_planet_level():
+    """반지름 150 행성 한 바퀴. 각도 15도 = 표면 약 40px."""
+    return [
+        Brick(295, lift=75), QuestionBox(310, lift=75), Brick(325, lift=75),
+        Pipe(5, 'short'),
+        StepBlock(40, 0),
+        StepBlock(55, 0), StepBlock(55, 1),
+        StepBlock(70, 0), StepBlock(70, 1), StepBlock(70, 2),
+        Goomba(110, 95, 150, 0.4),
+        Pipe(165, 'mid'),
+        QuestionBox(215, lift=75),
+        Goomba(235, 225, 255, -0.3),
+    ]
 
 
 # ── 1-1 배치 (원작 level1.py 좌표, px) ──

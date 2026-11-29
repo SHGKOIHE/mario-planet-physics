@@ -3,8 +3,9 @@ from .. import constants as c
 import pygame as pg
 from . import scene_switch
 from ..components.planet_mario import PlanetMario
-from ..components.space_background import Starfield, LevelPlanetView
-from ..components.planet_obstacles import build_level_1_1, flag_theta
+from ..components.space_background import Starfield, PlanetView, LevelPlanetView
+from ..components.planet_obstacles import (build_level_1_1, build_small_planet_level,
+                                           flag_theta)
 from ..components.camera import Camera
 from ..physics import sat
 
@@ -17,31 +18,29 @@ class Dot(object):
         self.vel = Vector2(0, 0)
 
 
-class Planet(tools._Scene):
-    def __init__(self):
-        tools._Scene.__init__(self)
-        self.dots = []
-        self.center = Vector2(c.PLANET_CENTER)
-        self.radius = c.PLANET_RADIUS
-        self.font = pg.font.Font(None, 22)
-        self.big_font = pg.font.Font(None, 64)
-        self.show_debug = False
+class PlanetScene(tools._Scene):
+    """원형 행성 장면 공통: 방사형 중력, 마리오, 장애물 충돌.
+    자식 클래스가 center, radius, camera, 배경, 장애물 배치를 정한다."""
+    name = None
+    title = ''
 
-        self.camera = Camera(c.CAMERA_ANCHOR)
-        self.starfield = Starfield(self.center, self.radius + 40, self.radius + 750,
-                                   c.PLANET_STAR_COUNT)
-        self.planet_view = LevelPlanetView(self.center, self.radius)
-        self.flag_theta = flag_theta(self.radius)
+    def __init__(self, center, radius, camera):
+        tools._Scene.__init__(self)
+        self.center = Vector2(center)
+        self.radius = radius
+        self.camera = camera
+        self.font = pg.font.Font(None, 22)
+        self.show_debug = False
         self.reset()
 
     def reset(self):
         start = self.center + Vector2(0, -(self.radius + c.PM_START_HEIGHT))
         self.mario = PlanetMario(start)
-        self.obstacles = build_level_1_1(self.radius)
+        self.obstacles = self.build_level()
         self.dots = []
-        self.travelled = 0.0
-        self.last_theta = 270.0
-        self.cleared = False
+
+    def build_level(self):
+        return []
 
     def startup(self, current_time, persist):
         self.start_time = current_time
@@ -49,7 +48,7 @@ class Planet(tools._Scene):
         self.game_info = self.persist
 
     def get_event(self, event):
-        if scene_switch.handle_scene_key(self, event, c.PLANET):
+        if scene_switch.handle_scene_key(self, event, self.name):
             return
         if event.type == pg.KEYDOWN and event.key == pg.K_F1:
             self.show_debug = not self.show_debug
@@ -59,9 +58,7 @@ class Planet(tools._Scene):
             # TODO: 행성 안쪽 클릭 무시
             self.dots.append(Dot(self.camera.to_world(event.pos)))
 
-    def update(self, surface, keys, current_time):
-        surface.fill(c.BLACK)
-
+    def update_physics(self, keys):
         for dot in self.dots:
             self.apply_gravity(dot)
         self.mario.update(keys, self.center, self.radius)
@@ -69,12 +66,8 @@ class Planet(tools._Scene):
             obstacle.update()
             if obstacle.solid:
                 self.resolve_obstacle(self.mario, obstacle)
-        self.starfield.update()
-        self.update_camera()
-        self.check_clear()
 
-        self.starfield.draw(surface, self.camera)
-        self.planet_view.draw(surface, self.camera)
+    def draw_objects(self, surface):
         for obstacle in self.obstacles:
             obstacle.draw(surface, self.center, self.radius, self.camera)
         for dot in self.dots:
@@ -82,27 +75,12 @@ class Planet(tools._Scene):
         self.mario.draw(surface, self.camera)
         if self.show_debug:
             self.draw_debug(surface)
-        if self.cleared:
-            text = self.big_font.render('COURSE CLEAR!', True, c.WHITE)
-            surface.blit(text, text.get_rect(center=(c.SCREEN_WIDTH / 2, 160)))
 
+    def draw_help(self, surface):
         scene_switch.draw_help(surface, self.font, [
-            'PLANET 1-1   arrows: walk   A/space: jump',
-            'R: reset   1: planet  2: asteroid',
+            self.title + '   arrows: walk   A/space: jump   click: drop dot',
+            'F1: debug   R: reset   1: 1-1 planet  2: small planet  3: asteroid',
         ])
-
-    def update_camera(self):
-        up = self.mario.get_up(self.center)
-        self.camera.follow(self.center + up * self.radius, self.mario.angle)
-
-    def check_clear(self):
-        up = self.mario.get_up(self.center)
-        theta = Vector2(1, 0).angle_to(up) % 360
-        step = (theta - self.last_theta + 180) % 360 - 180
-        self.travelled += step
-        self.last_theta = theta
-        if self.travelled >= (self.flag_theta - 270):
-            self.cleared = True
 
     def draw_debug(self, surface):
         for obstacle in self.obstacles:
@@ -125,7 +103,7 @@ class Planet(tools._Scene):
             dot.pos = self.center - direction * surface_dist
 
     def resolve_obstacle(self, mario, obstacle):
-        # TODO: sat.sat_polygons(mario.get_polygon(), obstacle.get_polygon(...))로 충돌 처리
+        # TODO: sat.sat_polygons(mario.get_polygon(), obstacle.get_polygon(self.center, self.radius))
         pass
 
     def draw_gravity_arrow(self, surface, dot):
@@ -135,3 +113,80 @@ class Planet(tools._Scene):
         start = self.camera.to_screen(dot.pos)
         end = self.camera.to_screen(dot.pos + to_center.normalize() * c.ARROW_LENGTH)
         pg.draw.line(surface, c.ARROW_COLOR, start, end, 2)
+
+
+class Planet(PlanetScene):
+    """1-1을 행성 둘레에 감은 장면. 카메라가 마리오를 따라 돈다."""
+    name = c.PLANET
+    title = 'PLANET 1-1'
+
+    def __init__(self):
+        self.big_font = pg.font.Font(None, 64)
+        center, radius = Vector2(c.PLANET_CENTER), c.PLANET_RADIUS
+        self.starfield = Starfield(center, radius + 40, radius + 750, c.PLANET_STAR_COUNT)
+        self.planet_view = LevelPlanetView(center, radius)
+        self.flag_theta = flag_theta(radius)
+        PlanetScene.__init__(self, center, radius, Camera(c.CAMERA_ANCHOR))
+
+    def build_level(self):
+        return build_level_1_1(self.radius)
+
+    def reset(self):
+        PlanetScene.reset(self)
+        self.travelled = 0.0
+        self.last_theta = 270.0
+        self.cleared = False
+        self.update_camera()
+
+    def update(self, surface, keys, current_time):
+        surface.fill(c.BLACK)
+        self.update_physics(keys)
+        self.starfield.update()
+        self.update_camera()
+        self.check_clear()
+
+        self.starfield.draw(surface, self.camera)
+        self.planet_view.draw(surface, self.camera)
+        self.draw_objects(surface)
+        if self.cleared:
+            text = self.big_font.render('COURSE CLEAR!', True, c.WHITE)
+            surface.blit(text, text.get_rect(center=(c.SCREEN_WIDTH / 2, 160)))
+        self.draw_help(surface)
+
+    def update_camera(self):
+        up = self.mario.get_up(self.center)
+        self.camera.follow(self.center + up * self.radius, self.mario.angle)
+
+    def check_clear(self):
+        up = self.mario.get_up(self.center)
+        theta = Vector2(1, 0).angle_to(up) % 360
+        step = (theta - self.last_theta + 180) % 360 - 180
+        self.travelled += step
+        self.last_theta = theta
+        if self.travelled >= self.flag_theta - 270:
+            self.cleared = True
+
+
+class SmallPlanet(PlanetScene):
+    """반지름 150 작은 행성. 카메라 고정, 마리오가 행성 둘레를 돈다."""
+    name = c.SMALL_PLANET
+    title = 'SMALL PLANET'
+
+    def __init__(self):
+        center = Vector2(c.SMALL_PLANET_CENTER)
+        self.starfield = Starfield(center)
+        self.planet_view = PlanetView(center, c.SMALL_PLANET_RADIUS)
+        PlanetScene.__init__(self, center, c.SMALL_PLANET_RADIUS, Camera())
+
+    def build_level(self):
+        return build_small_planet_level()
+
+    def update(self, surface, keys, current_time):
+        surface.fill(c.BLACK)
+        self.update_physics(keys)
+        self.starfield.update()
+
+        self.starfield.draw(surface, self.camera)
+        self.planet_view.draw(surface, self.camera)
+        self.draw_objects(surface)
+        self.draw_help(surface)

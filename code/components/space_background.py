@@ -41,6 +41,37 @@ class Starfield(object):
                 pg.draw.circle(surface, (b, b, min(255, b + 20)), (x, y), size)
 
 
+class PlanetView(object):
+    def __init__(self, center, radius):
+        self.center = Vector2(center)
+        self.radius = radius
+        self.glow = self._make_glow()
+        rng = random.Random(3)
+        self.craters = [(rng.uniform(0, 360), rng.uniform(0.2, 0.8), rng.randint(8, 20))
+                        for _ in range(9)]
+
+    def _make_glow(self):
+        size = (self.radius + c.ATMOSPHERE_WIDTH) * 2
+        glow = pg.Surface((size, size), pg.SRCALPHA)
+        mid = size // 2
+        r, g, b = c.ATMOSPHERE_COLOR
+        for i in range(c.ATMOSPHERE_WIDTH, 0, -1):
+            alpha = int(70 * (1 - i / c.ATMOSPHERE_WIDTH))
+            pg.draw.circle(glow, (r, g, b, alpha), (mid, mid), self.radius + i)
+        return glow
+
+    def draw(self, surface, camera=IDENTITY):
+        center = camera.to_screen(self.center)
+        surface.blit(self.glow, self.glow.get_rect(center=(round(center.x), round(center.y))))
+        pg.draw.circle(surface, c.PLANET_COLOR, center, self.radius)
+        for angle, ratio, size in self.craters:
+            rad = math.radians(angle)
+            pos = (center.x + self.radius * ratio * math.cos(rad),
+                   center.y + self.radius * ratio * math.sin(rad))
+            pg.draw.circle(surface, c.CRATER_COLOR, pos, size)
+        pg.draw.circle(surface, c.PLANET_OUTLINE_COLOR, center, self.radius, 3)
+
+
 class LevelPlanetView(object):
     """1-1 배경 아래쪽 띠를 행성 둘레에 감아서 그린다.
     띠를 CHUNK 폭 조각으로 나눠 시작할 때 한 번 휘어 두고, 매 프레임 조각을 돌려서 붙인다."""

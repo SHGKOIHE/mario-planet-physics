@@ -1,10 +1,11 @@
-"""숫자 키로 장면 이동 (1: 행성, 2: 소행성)."""
+"""숫자 키로 장면 이동 (1: 1-1 행성, 2: 작은 행성, 3: 소행성)."""
 import pygame as pg
 from .. import constants as c
 
 SCENE_KEYS = {
     pg.K_1: c.PLANET,
-    pg.K_2: c.ASTEROID,
+    pg.K_2: c.SMALL_PLANET,
+    pg.K_3: c.ASTEROID,
 }
 
 
