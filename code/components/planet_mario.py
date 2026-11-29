@@ -108,6 +108,15 @@ class PlanetMario(object):
     def update_angle(self, up):
         self.angle = up_to_draw_angle(up)
 
+    def push_out(self, push, up):
+        self.pos += push
+        normal = push.normalize()
+        speed = self.vel.dot(normal)
+        if speed < 0:
+            self.vel -= normal * speed
+        if normal.dot(up) > 0.7:          # 머리 방향과 비슷하면 올라선 것
+            self.on_ground = True
+
     def get_polygon(self):
         w, h = self.current_image().get_size()
         return sat.to_world(sat.box_local_points(w, h), self.pos, self.angle)

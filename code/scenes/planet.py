@@ -103,8 +103,10 @@ class PlanetScene(tools._Scene):
             dot.pos = self.center - direction * surface_dist
 
     def resolve_obstacle(self, mario, obstacle):
-        # TODO: sat.sat_polygons(mario.get_polygon(), obstacle.get_polygon(self.center, self.radius))
-        pass
+        result = sat.sat_polygons(mario.get_polygon(),
+          obstacle.get_polygon(self.center, self.radius))
+        if result.hit:
+            mario.push_out(-result.mtv, mario.get_up(self.center)) 
 
     def draw_gravity_arrow(self, surface, dot):
         to_center = self.center - dot.pos
