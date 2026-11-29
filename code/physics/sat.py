@@ -1,14 +1,9 @@
-"""SAT(분리축 정리) 충돌 판정. 화면 좌표(y 아래), 각도는 도 단위."""
 import pygame as pg
 
 Vector2 = pg.math.Vector2
 
 
 class SatResult(object):
-    """hit: 충돌 여부
-    mtv: 충돌 시 b를 이만큼 옮기면 a에서 떨어지는 벡터, 아니면 None
-    sep_axis: 충돌이 아닐 때 찾은 분리축, 충돌이면 None
-    """
     def __init__(self, hit=False, mtv=None, sep_axis=None):
         self.hit = hit
         self.mtv = mtv
@@ -21,7 +16,6 @@ def box_local_points(width, height):
 
 
 def to_world(local_points, pos, angle):
-    # Vector2.rotate는 화면에서 시계방향이라 이미지 회전과 맞추려고 -angle
     pos = Vector2(pos)
     return [pos + p.rotate(-angle) for p in local_points]
 

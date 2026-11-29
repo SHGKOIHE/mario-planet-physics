@@ -1,4 +1,3 @@
-"""배경 별과 행성/소행성 그리기."""
 import math
 import random
 import pygame as pg
@@ -73,11 +72,9 @@ class PlanetView(object):
 
 
 class LevelPlanetView(object):
-    """1-1 배경 아래쪽 띠를 행성 둘레에 감아서 그린다.
-    띠를 CHUNK 폭 조각으로 나눠 시작할 때 한 번 휘어 두고, 매 프레임 조각을 돌려서 붙인다."""
-    BAND_TOP = 68           # level_1.png에서 잘라 쓸 띠의 위쪽 (구름 아래, 가장 높은 계단 위)
-    GROUND_Y = 200          # 원본 png에서 땅 윗면 y
-    PITS = [(1104, 32), (1376, 48), (2448, 32)]    # 메울 구멍 (원본 x, 폭)
+    BAND_TOP = 68
+    GROUND_Y = 200
+    PITS = [(1104, 32), (1376, 48), (2448, 32)]
     CHUNK = 240
     SLICE = 4
 
@@ -87,7 +84,7 @@ class LevelPlanetView(object):
         band = self._make_band()
         self.length = band.get_width()
         scale = c.BACKGROUND_MULTIPLER
-        self.above = (self.GROUND_Y - self.BAND_TOP) * scale    # 땅 위로 올라간 높이
+        self.above = (self.GROUND_Y - self.BAND_TOP) * scale
         self.below = band.get_height() - self.above
         self.chunks = []
         for x in range(0, self.length, self.CHUNK):
@@ -108,7 +105,6 @@ class LevelPlanetView(object):
         return pg.transform.scale(band, size)
 
     def _bend_chunk(self, band, start, width):
-        """조각 가운데가 행성 꼭대기에 오도록 휜 이미지와, 행성 중심 -> 이미지 중심 벡터."""
         mid = start + width / 2
         mid_radius = self.radius + (self.above - self.below) / 2
         pieces = []
@@ -129,11 +125,9 @@ class LevelPlanetView(object):
         return image, offset, mid
 
     def _make_sky(self):
-        """행성을 감싼 하늘색 대기. 화면 크기 이미지에 매 프레임 그린다."""
         return pg.Surface(c.SCREEN_SIZE, pg.SRCALPHA)
 
     def theta_of(self, x):
-        """띠 위의 x(px) -> 행성 중심 기준 각도(도, pygame 기준 270 = 꼭대기)."""
         return 270 + math.degrees((x - c.LEVEL_START_X) / self.radius)
 
     def draw(self, surface, camera):

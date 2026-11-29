@@ -12,15 +12,7 @@ from ..physics import sat
 Vector2 = pg.math.Vector2
 
 
-class Dot(object):
-    def __init__(self, pos):
-        self.pos = Vector2(pos)
-        self.vel = Vector2(0, 0)
-
-
 class PlanetScene(tools._Scene):
-    """원형 행성 장면 공통: 방사형 중력, 마리오, 장애물 충돌.
-    자식 클래스가 center, radius, camera, 배경, 장애물 배치를 정한다."""
     name = None
     title = ''
 
@@ -37,7 +29,6 @@ class PlanetScene(tools._Scene):
         start = self.center + Vector2(0, -(self.radius + c.PM_START_HEIGHT))
         self.mario = PlanetMario(start)
         self.obstacles = self.build_level()
-        self.dots = []
 
     def build_level(self):
         return []
@@ -54,13 +45,8 @@ class PlanetScene(tools._Scene):
             self.show_debug = not self.show_debug
         elif event.type == pg.KEYDOWN and event.key == pg.K_r:
             self.reset()
-        if event.type == pg.MOUSEBUTTONDOWN:
-            # TODO: 행성 안쪽 클릭 무시
-            self.dots.append(Dot(self.camera.to_world(event.pos)))
 
     def update_physics(self, keys):
-        for dot in self.dots:
-            self.apply_gravity(dot)
         self.mario.update(keys, self.center, self.radius)
         for obstacle in self.obstacles:
             obstacle.update()
@@ -70,15 +56,13 @@ class PlanetScene(tools._Scene):
     def draw_objects(self, surface):
         for obstacle in self.obstacles:
             obstacle.draw(surface, self.center, self.radius, self.camera)
-        for dot in self.dots:
-            pg.draw.circle(surface, c.DOT_COLOR, self.camera.to_screen(dot.pos), c.DOT_RADIUS)
         self.mario.draw(surface, self.camera)
         if self.show_debug:
             self.draw_debug(surface)
 
     def draw_help(self, surface):
         scene_switch.draw_help(surface, self.font, [
-            self.title + '   arrows: walk   A/space: jump   click: drop dot',
+            self.title + '   arrows: walk   A/space: jump',
             'F1: debug   R: reset   1: 1-1 planet  2: small planet  3: asteroid',
         ])
 
@@ -87,20 +71,7 @@ class PlanetScene(tools._Scene):
             if obstacle.solid:
                 points = obstacle.get_polygon(self.center, self.radius)
                 pg.draw.polygon(surface, c.AABB_COLOR, self.camera.points_to_screen(points), 1)
-        for dot in self.dots:
-            self.draw_gravity_arrow(surface, dot)
         self.mario.draw_debug(surface, self.center, self.camera)
-
-    def apply_gravity(self, dot):
-        to_center = self.center - dot.pos
-        direction = to_center.normalize()
-        dot.vel += direction * c.PLANET_GRAVITY
-        dot.pos += dot.vel
-
-        surface_dist = self.radius + c.DOT_RADIUS
-        if dot.pos.distance_to(self.center) <= surface_dist:
-            dot.vel = Vector2(0, 0)
-            dot.pos = self.center - direction * surface_dist
 
     def resolve_obstacle(self, mario, obstacle):
         result = sat.sat_polygons(mario.get_polygon(),
@@ -121,17 +92,8 @@ class PlanetScene(tools._Scene):
         elif obstacle.kind == 'question' and side < -0.7:
             obstacle.bump()
 
-    def draw_gravity_arrow(self, surface, dot):
-        to_center = self.center - dot.pos
-        if to_center.length() == 0:
-            return
-        start = self.camera.to_screen(dot.pos)
-        end = self.camera.to_screen(dot.pos + to_center.normalize() * c.ARROW_LENGTH)
-        pg.draw.line(surface, c.ARROW_COLOR, start, end, 2)
-
 
 class Planet(PlanetScene):
-    """1-1을 행성 둘레에 감은 장면. 카메라가 마리오를 따라 돈다."""
     name = c.PLANET
     title = 'PLANET 1-1'
 
@@ -183,7 +145,6 @@ class Planet(PlanetScene):
 
 
 class SmallPlanet(PlanetScene):
-    """반지름 150 작은 행성. 카메라 고정, 마리오가 행성 둘레를 돈다."""
     name = c.SMALL_PLANET
     title = 'SMALL PLANET'
 

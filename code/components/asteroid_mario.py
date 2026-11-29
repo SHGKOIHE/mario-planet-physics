@@ -1,5 +1,3 @@
-"""다각형 소행성 위의 마리오. 걷기·점프·중력은 PlanetMario 그대로 쓰고,
-머리 방향은 가장 가까운 면의 법선, 땅 판정은 히트박스와 소행성의 SAT 충돌로 한다."""
 import pygame as pg
 from .. import constants as c
 from ..physics import sat

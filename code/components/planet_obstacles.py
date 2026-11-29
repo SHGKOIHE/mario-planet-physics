@@ -1,8 +1,3 @@
-"""행성 표면 장애물과 1-1 배치.
-
-배치는 행성 중심 기준 각도 theta(pygame 기준: 0 = 오른쪽, 90 = 아래, 270 = 위)와
-표면에서 띄운 높이 lift로 정한다. 토관·계단은 원작처럼 배경 그림 + 보이지 않는 충돌 상자.
-"""
 import math
 import pygame as pg
 from .. import setup
@@ -66,7 +61,6 @@ class SurfaceObstacle(object):
 
 
 class Collider(SurfaceObstacle):
-    """그림 없이 충돌만 하는 상자 (토관, 계단)."""
     def __init__(self, kind, theta, width, height, lift=0):
         SurfaceObstacle.__init__(self, None, theta, lift, size=(width, height))
         self.kind = kind
@@ -134,7 +128,6 @@ class QuestionBox(SurfaceObstacle):
     def draw(self, surface, planet_center, planet_radius, camera=IDENTITY):
         SurfaceObstacle.draw(self, surface, planet_center, planet_radius, camera)
         if self.coin_timer > 0:
-            # 블록 위로 튀어올랐다가 떨어지는 코인 (그리기 전용)
             t = c.COIN_POP_FRAMES - self.coin_timer
             rise = self.height * 0.6 + t * 9 - t * t * 0.45
             pos = self.center(planet_center, planet_radius) + self.up() * rise
@@ -145,7 +138,6 @@ class QuestionBox(SurfaceObstacle):
 
 
 class Goomba(SurfaceObstacle):
-    """theta_min ~ theta_max 사이를 왕복한다."""
     kind = 'goomba'
 
     def __init__(self, theta, theta_min, theta_max, speed, lift=0):
@@ -201,7 +193,6 @@ class FlagPole(SurfaceObstacle):
 
 
 def build_small_planet_level():
-    """반지름 150 행성 한 바퀴. 각도 15도 = 표면 약 40px."""
     return [
         Brick(295, lift=75), QuestionBox(310, lift=75), Brick(325, lift=75),
         Pipe(5, 'short'),
@@ -215,10 +206,8 @@ def build_small_planet_level():
     ]
 
 
-# ── 1-1 배치 (원작 level1.py 좌표, px) ──
-
 PIPES = [(1202, 83, 82), (1631, 83, 140), (1973, 83, 170), (2445, 83, 170),
-         (6989, 83, 82), (7675, 83, 82)]                       # (x, 폭, 높이)
+         (6989, 83, 82), (7675, 83, 82)]
 
 STEPS = [(5745, 495, 44), (5788, 452, 44), (5831, 409, 44), (5874, 366, 176),
          (6001, 366, 176), (6044, 408, 40), (6087, 452, 40), (6130, 495, 40),
@@ -226,7 +215,7 @@ STEPS = [(5745, 495, 44), (5788, 452, 44), (5831, 409, 44), (5874, 366, 176),
          (6644, 366, 176), (6687, 408, 40), (6728, 452, 40), (6771, 495, 40),
          (7760, 495, 40), (7803, 452, 40), (7845, 409, 40), (7888, 366, 40),
          (7931, 323, 40), (7974, 280, 40), (8017, 237, 40), (8060, 194, 40), (8103, 194, 360),
-         (8488, 495, 40)]                                       # (x, 위쪽 y, 높이)
+         (8488, 495, 40)]
 
 BRICKS = [(858, 365), (944, 365), (1030, 365), (3299, 365), (3385, 365),
           (3430, 193), (3473, 193), (3516, 193), (3559, 193), (3602, 193), (3645, 193),
@@ -243,9 +232,9 @@ GOOMBAS = [(1000, 700, 1190, 0), (1850, 1720, 1965, 0),
            (3550, 3440, 3770, 345), (3650, 3440, 3770, 345),
            (4500, 4380, 4900, 0), (4570, 4380, 4900, 0),
            (5250, 5100, 5700, 0), (5320, 5100, 5700, 0),
-           (7300, 7080, 7660, 0), (7370, 7080, 7660, 0)]           # (x, 왼쪽 끝, 오른쪽 끝, lift)
+           (7300, 7080, 7660, 0), (7370, 7080, 7660, 0)]
 
-FLAG = (8508, 43, 390)                                          # (x, lift, 높이)
+FLAG = (8508, 43, 390)
 
 
 def build_level_1_1(planet_radius):
@@ -254,7 +243,7 @@ def build_level_1_1(planet_radius):
 
     def lift_of(bottom):
         gap = c.GROUND_HEIGHT - bottom
-        return gap if gap > 6 else 0     # 원작 좌표의 몇 px 오차는 땅에 붙인다
+        return gap if gap > 6 else 0
 
     block = 16 * c.BRICK_SIZE_MULTIPLIER
     goomba_speed = math.degrees(1.0 / planet_radius)

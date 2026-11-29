@@ -4,9 +4,8 @@ Vector2 = pg.math.Vector2
 
 
 class Camera(object):
-    """월드 좌표 -> 화면 좌표. angle만큼 월드를 돌려서 기준 물체가 똑바로 서 보이게 한다."""
     def __init__(self, anchor=(0, 0)):
-        self.anchor = Vector2(anchor)   # focus가 그려질 화면 위치
+        self.anchor = Vector2(anchor)
         self.focus = Vector2(anchor)
         self.angle = 0.0
 

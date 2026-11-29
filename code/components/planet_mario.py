@@ -1,7 +1,3 @@
-"""행성 위를 걷는 마리오.
-
-pos는 몸 중심, up은 행성 중심 -> 마리오 방향 단위 벡터, angle은 이미지 회전 각도(반시계, 도).
-"""
 import pygame as pg
 from .. import tools
 from .. import constants as c
@@ -22,7 +18,7 @@ class PlanetMario(object):
         self.gravity = c.PLANET_GRAVITY
         self.max_walk_speed = c.PM_MAX_WALK_SPEED
 
-        self.move_input = 0        # -1 왼쪽, 0 정지, 1 오른쪽
+        self.move_input = 0
         self.jump_pressed = False
         self.jump_held = False
 
@@ -32,7 +28,6 @@ class PlanetMario(object):
         self.load_frames()
 
     def load_frames(self):
-        # [0] 서기  [1~3] 걷기  [4] 점프
         source = practice_mario.Mario()
         self.right_frames = source.right_frames
         self.left_frames = source.left_frames

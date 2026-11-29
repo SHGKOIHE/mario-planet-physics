@@ -1,9 +1,6 @@
-"""소행성 장면: 다각형 소행성 + 가장 가까운 면의 법선 방향 중력.
-같은 소행성 두 개에 마리오를 하나씩 올려 OBB(SAT)와 AABB 히트박스를 나란히 비교한다."""
 import pygame as pg
 from .. import tools
 from .. import constants as c
-from .planet import Dot
 from . import scene_switch
 from ..components.space_background import Starfield, AsteroidView
 from ..components.asteroid_mario import AsteroidMario, OBB, AABB
@@ -48,19 +45,6 @@ class AsteroidBody(object):
             normal = -normal
         return normal
 
-    def apply_surface_gravity(self, dot):
-        normal = self.surface_normal(dot.pos)
-        if normal is None:
-            return
-        dot.vel -= normal * c.ASTEROID_GRAVITY
-        dot.pos += dot.vel
-
-        a, b = self.nearest_edge(dot.pos)
-        height = (dot.pos - a).dot(normal)
-        if height <= c.DOT_RADIUS:
-            dot.vel = Vector2(0, 0)
-            dot.pos += normal * (c.DOT_RADIUS - height)
-
 
 class Asteroid(tools._Scene):
     def __init__(self):
@@ -73,15 +57,12 @@ class Asteroid(tools._Scene):
         self.reset()
 
     def reset(self):
-        self.dots = []
         self.marios = []
         for body, mode in zip(self.bodies, (OBB, AABB)):
             mario = AsteroidMario(body.center + Vector2(0, -c.ASTEROID_SPAWN_HEIGHT), body)
             mario.hitbox_mode = mode
             self.marios.append(mario)
 
-    def body_at(self, pos):
-        return min(self.bodies, key=lambda body: body.center.distance_to(pos))
 
     def startup(self, current_time, persist):
         self.start_time = current_time
@@ -94,15 +75,10 @@ class Asteroid(tools._Scene):
             self.show_debug = not self.show_debug
         elif event.type == pg.KEYDOWN and event.key == pg.K_r:
             self.reset()
-        if event.type == pg.MOUSEBUTTONDOWN:
-            # TODO: 소행성 안쪽 클릭 무시
-            self.dots.append((self.body_at(event.pos), Dot(event.pos)))
 
     def update(self, surface, keys, current_time):
         surface.fill(c.BLACK)
 
-        for body, dot in self.dots:
-            body.apply_surface_gravity(dot)
         for mario in self.marios:
             mario.update(keys)
         self.starfield.update()
@@ -110,13 +86,6 @@ class Asteroid(tools._Scene):
         self.starfield.draw(surface)
         for body in self.bodies:
             body.view.draw(surface)
-        for body, dot in self.dots:
-            pg.draw.circle(surface, c.DOT_COLOR, dot.pos, c.DOT_RADIUS)
-            if self.show_debug:
-                normal = body.surface_normal(dot.pos)
-                if normal is not None:
-                    pg.draw.line(surface, c.ARROW_COLOR, dot.pos,
-                                 dot.pos - normal * c.ARROW_LENGTH, 2)
         for body, mario in zip(self.bodies, self.marios):
             mario.draw(surface)
             mario.draw_hitbox(surface)
@@ -125,7 +94,7 @@ class Asteroid(tools._Scene):
             self.draw_label(surface, body, mario)
 
         scene_switch.draw_help(surface, self.font, [
-            'ASTEROID   arrows: walk   A/space: jump   click: drop dot',
+            'ASTEROID   arrows: walk   A/space: jump',
             'F1: debug   R: reset   1: 1-1 planet  2: small planet  3: asteroid',
         ])
 

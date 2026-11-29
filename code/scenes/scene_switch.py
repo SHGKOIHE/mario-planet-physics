@@ -1,4 +1,3 @@
-"""숫자 키로 장면 이동 (1: 1-1 행성, 2: 작은 행성, 3: 소행성)."""
 import pygame as pg
 from .. import constants as c
 
