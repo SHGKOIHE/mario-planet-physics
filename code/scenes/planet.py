@@ -22,7 +22,6 @@ class PlanetScene(tools._Scene):
         self.radius = radius
         self.camera = camera
         self.font = pg.font.Font(None, 22)
-        self.show_debug = False
         self.reset()
 
     def reset(self):
@@ -41,9 +40,7 @@ class PlanetScene(tools._Scene):
     def get_event(self, event):
         if scene_switch.handle_scene_key(self, event, self.name):
             return
-        if event.type == pg.KEYDOWN and event.key == pg.K_F1:
-            self.show_debug = not self.show_debug
-        elif event.type == pg.KEYDOWN and event.key == pg.K_r:
+        if event.type == pg.KEYDOWN and event.key == pg.K_r:
             self.reset()
 
     def update_physics(self, keys):
@@ -58,13 +55,11 @@ class PlanetScene(tools._Scene):
             obstacle.draw(surface, self.center, self.radius, self.camera)
         self.mario.draw(surface, self.camera)
         self.draw_hitboxes(surface)
-        if self.show_debug:
-            self.mario.draw_debug(surface, self.center, self.camera)
 
     def draw_help(self, surface):
         scene_switch.draw_help(surface, self.font, [
             self.title + '   arrows: walk   A/space: jump',
-            'F1: debug   R: reset   1: 1-1 planet  2: small planet  3: asteroid',
+            'R: reset   1: 1-1 planet  2: small planet  3: planets',
         ])
 
     def draw_hitboxes(self, surface):

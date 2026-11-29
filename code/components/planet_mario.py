@@ -139,15 +139,5 @@ class PlanetMario(object):
         pos = camera.to_screen(self.pos)
         surface.blit(image, image.get_rect(center=(round(pos.x), round(pos.y))))
 
-    def draw_debug(self, surface, planet_center, camera=IDENTITY):
-        up = self.get_up(planet_center)
-        tangent = self.get_tangent(up)
-        pos = camera.to_screen(self.pos)
-        pg.draw.line(surface, c.DEBUG_UP_COLOR, pos, camera.to_screen(self.pos + up * 40), 2)
-        pg.draw.line(surface, c.DEBUG_TANGENT_COLOR, pos,
-                     camera.to_screen(self.pos + tangent * 40), 2)
-        feet = camera.to_screen(self.pos - up * c.PM_HALF_HEIGHT)
-        pg.draw.circle(surface, c.WHITE, feet, 3)
-
     def draw_hitbox(self, surface, camera=IDENTITY):
         pg.draw.polygon(surface, c.HITBOX_COLOR, camera.points_to_screen(self.get_polygon()), 2)
